@@ -3,36 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quick Invoice & Quote</title>
+  <title>Pro Invoice & Quote Generator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="manifest" href="/static/manifest.json">
   <style>
     @media print {
       .no-print { display: none !important; }
-      body { background: white !important; }
-      .print-card { box-shadow: none !important; border: none !important; padding: 0 !important; }
+      body { background: white !important; padding: 0 !important; }
+      .print-card { box-shadow: none !important; border: none !important; padding: 0 !important; max-width: 100% !important; }
     }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen p-3 sm:p-6">
 
+  <!-- Main Card -->
   <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-md p-4 sm:p-6 print-card">
-    <!-- Top Header -->
-    <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-4">
-      <div>
-        <select id="docType" onchange="saveData()" class="no-print text-xs font-semibold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full outline-none mb-2">
-          <option value="INVOICE">INVOICE</option>
-          <option value="QUOTE">QUOTE</option>
-        </select>
-        <h1 id="docTitle" class="text-2xl font-bold tracking-tight text-indigo-700">INVOICE</h1>
+    
+    <!-- Top Header + Logo -->
+    <div class="flex flex-wrap justify-between items-start gap-4 border-b pb-4">
+      <div class="flex items-start gap-3">
+        <!-- Logo Box -->
+        <div class="relative">
+          <img id="logoPreview" src="" alt="Logo" class="hidden w-16 h-16 object-contain rounded-lg border border-slate-200 bg-white" />
+          <label for="logoInput" class="no-print cursor-pointer flex items-center justify-center w-16 h-16 rounded-lg border-2 border-dashed 
+border-slate-300 text-[10px] text-slate-400 text-center hover:border-indigo-400" id="logoPlaceholder">
+            + Logo
+          </label>
+          <input id="logoInput" type="file" accept="image/*" class="hidden" onchange="uploadLogo(event)" />
+          <button id="removeLogoBtn" onclick="removeLogo()" class="no-print hidden absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 
+h-5 text-xs leading-none">&times;</button>
+        </div>
+
+        <div>
+          <select id="docType" onchange="saveData()" class="no-print text-xs font-semibold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full 
+outline-none mb-1">
+            <option value="INVOICE">INVOICE</option>
+            <option value="QUOTE">QUOTE</option>
+          </select>
+          <h1 id="docTitle" class="text-2xl font-bold tracking-tight text-indigo-700">INVOICE</h1>
+        </div>
       </div>
+
       <div class="text-right text-sm space-y-1">
         <div>
           <span class="text-slate-500">#</span>
-          <input id="docNo" type="text" value="INV-001" oninput="saveData()" class="w-24 text-right font-semibold border-b border-slate-200 focus:border-indigo-500 outline-none" />
+          <input id="docNo" type="text" value="INV-001" oninput="saveData()" class="w-24 text-right font-semibold border-b border-slate-200 
+focus:border-indigo-500 outline-none" />
         </div>
         <div>
-          <input id="docDate" type="date" onchange="saveData()" class="text-right text-slate-600 border-b border-slate-200 focus:border-indigo-500 outline-none" />
+          <input id="docDate" type="date" onchange="saveData()" class="text-right text-slate-600 border-b border-slate-200 focus:border-indigo-500 
+outline-none" />
         </div>
       </div>
     </div>
@@ -41,13 +61,17 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 text-sm">
       <div>
         <label class="text-xs font-semibold text-slate-400 uppercase">From (Your Business)</label>
-        <input id="bizName" type="text" oninput="saveData()" placeholder="Business / Your Name" class="w-full mt-1 font-semibold border-b border-slate-200 py-1 outline-none focus:border-indigo-500" />
-        <input id="bizContact" type="text" oninput="saveData()" placeholder="Phone / Email / City" class="w-full mt-1 text-slate-600 border-b border-slate-200 py-1 outline-none focus:border-indigo-500" />
+        <input id="bizName" type="text" oninput="saveData()" placeholder="Business / Your Name" class="w-full mt-1 font-semibold border-b 
+border-slate-200 py-1 outline-none focus:border-indigo-500" />
+        <input id="bizContact" type="text" oninput="saveData()" placeholder="Phone / Email / City" class="w-full mt-1 text-slate-600 border-b 
+border-slate-200 py-1 outline-none focus:border-indigo-500" />
       </div>
       <div>
         <label class="text-xs font-semibold text-slate-400 uppercase">Bill To (Client)</label>
-        <input id="clientName" type="text" oninput="saveData()" placeholder="Client Name" class="w-full mt-1 font-semibold border-b border-slate-200 py-1 outline-none focus:border-indigo-500" />
-        <input id="clientContact" type="text" oninput="saveData()" placeholder="Client Phone / Address" class="w-full mt-1 text-slate-600 border-b border-slate-200 py-1 outline-none focus:border-indigo-500" />
+        <input id="clientName" type="text" oninput="saveData()" placeholder="Client Name" class="w-full mt-1 font-semibold border-b 
+border-slate-200 py-1 outline-none focus:border-indigo-500" />
+        <input id="clientContact" type="text" oninput="saveData()" placeholder="Client Phone / Address" class="w-full mt-1 text-slate-600 border-b 
+border-slate-200 py-1 outline-none focus:border-indigo-500" />
       </div>
     </div>
 
@@ -71,21 +95,50 @@
       + Add Item
     </button>
 
-    <!-- Totals -->
-    <div class="mt-6 flex justify-end">
-      <div class="w-full sm:w-64 space-y-2 text-sm">
+    <!-- Bottom Section: UPI QR + Totals -->
+    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
+      <!-- UPI Payment QR Box -->
+      <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+        <label class="text-xs font-semibold text-slate-500 uppercase block mb-1">UPI ID (For Auto QR Code)</label>
+        <input id="upiId" type="text" oninput="calculate(); saveData();" placeholder="example@upi"
+          class="no-print w-full text-sm bg-white border border-slate-200 rounded-lg px-2 py-1 mb-2 outline-none focus:border-indigo-500" />
+        <div id="qrBox" class="hidden flex items-center gap-3">
+          <img id="qrImage" src="" alt="UPI QR" class="w-24 h-24 rounded-lg border bg-white p-1" />
+          <div class="text-xs text-slate-600">
+            <p class="font-semibold text-slate-800">Scan & Pay</p>
+            <p id="qrUpiText" class="break-all"></p>
+            <p id="qrAmtText" class="font-bold text-indigo-700 mt-1"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Totals -->
+      <div class="w-full space-y-2 text-sm">
         <div class="flex justify-between text-slate-600">
           <span>Subtotal</span>
           <span id="subtotal">₹0.00</span>
         </div>
         <div class="flex justify-between items-center text-slate-600">
-          <span>GST (%)</span>
-          <input id="gstRate" type="number" value="18" min="0" max="100" oninput="calculate(); saveData();"
+          <span>Discount (%)</span>
+          <input id="discountRate" type="number" value="0" min="0" max="100" oninput="calculate(); saveData();"
             class="w-16 text-right border border-slate-200 rounded px-2 py-0.5 outline-none focus:border-indigo-500" />
         </div>
         <div class="flex justify-between text-slate-600">
-          <span>GST Amount</span>
-          <span id="gstAmount">₹0.00</span>
+          <span>Taxable Amount</span>
+          <span id="taxableAmount">₹0.00</span>
+        </div>
+        <div class="flex justify-between items-center text-slate-600">
+          <span>Total GST (%)</span>
+          <input id="gstRate" type="number" value="18" min="0" max="100" oninput="calculate(); saveData();"
+            class="w-16 text-right border border-slate-200 rounded px-2 py-0.5 outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex justify-between text-xs text-slate-500">
+          <span id="cgstLabel">CGST (9%)</span>
+          <span id="cgstAmount">₹0.00</span>
+        </div>
+        <div class="flex justify-between text-xs text-slate-500">
+          <span id="sgstLabel">SGST (9%)</span>
+          <span id="sgstAmount">₹0.00</span>
         </div>
         <div class="flex justify-between text-base font-bold text-slate-900 border-t pt-2">
           <span>Grand Total</span>
@@ -95,29 +148,39 @@
     </div>
 
     <!-- Notes -->
-    <div class="mt-6">
-      <label class="text-xs font-semibold text-slate-400 uppercase">Notes / Payment Info</label>
-      <textarea id="notes" rows="2" oninput="saveData()" placeholder="Thank you for your business! UPI ID: yourname@upi"
+    <div class="mt-5">
+      <label class="text-xs font-semibold text-slate-400 uppercase">Notes / Terms</label>
+      <textarea id="notes" rows="2" oninput="saveData()" placeholder="Thank you for your business!"
         class="w-full mt-1 text-sm text-slate-600 border border-slate-200 rounded-lg p-2 outline-none focus:border-indigo-500"></textarea>
     </div>
 
-    <!-- Auto-save status -->
-    <p id="saveStatus" class="no-print text-xs text-emerald-600 mt-3 h-4"></p>
+    <p id="saveStatus" class="no-print text-xs text-emerald-600 mt-2 h-4"></p>
 
     <!-- Actions -->
-    <div class="no-print mt-3 flex flex-wrap gap-3">
-      <button onclick="window.print()"
-        class="flex-1 min-w-[140px] bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">
-        Download PDF / Print
+    <div class="no-print mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <button onclick="saveToHistory()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold py-2.5 rounded-xl transition">
+        Save Bill
       </button>
-      <button onclick="shareWhatsApp()"
-        class="flex-1 min-w-[140px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl transition">
-        Share on WhatsApp
+      <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl transition">
+        PDF / Print
       </button>
-      <button onclick="resetAll()"
-        class="px-5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2.5 rounded-xl transition">
-        Clear Items
+      <button onclick="shareWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2.5 rounded-xl transition">
+        WhatsApp
       </button>
+      <button onclick="resetItems()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold py-2.5 rounded-xl transition">
+        New / Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- Saved Invoices History -->
+  <div class="no-print max-w-2xl mx-auto bg-white rounded-2xl shadow-md p-4 sm:p-6 mt-5">
+    <div class="flex justify-between items-center mb-3">
+      <h2 class="text-base font-bold text-slate-800">Saved Bills History</h2>
+      <span id="historyCount" class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">0 Bills</span>
+    </div>
+    <div id="historyList" class="space-y-2 text-sm text-slate-600">
+      <p class="text-xs text-slate-400">No saved bills yet. Click "Save Bill" above to store one.</p>
     </div>
   </div>
 
@@ -127,6 +190,7 @@
     const docTitle = document.getElementById("docTitle");
     const docDate = document.getElementById("docDate");
     const saveStatus = document.getElementById("saveStatus");
+    let currentLogo = "";
 
     docType.addEventListener("change", () => {
       docTitle.textContent = docType.value;
@@ -139,21 +203,59 @@
       saveData();
     });
 
+    function uploadLogo(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        currentLogo = evt.target.result;
+        showLogo(currentLogo);
+        saveData();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showLogo(src) {
+      const img = document.getElementById("logoPreview");
+      const ph = document.getElementById("logoPlaceholder");
+      const rm = document.getElementById("removeLogoBtn");
+      if (src) {
+        img.src = src;
+        img.classList.remove("hidden");
+        ph.classList.add("hidden");
+        rm.classList.remove("hidden");
+      } else {
+        img.classList.add("hidden");
+        ph.classList.remove("hidden");
+        rm.classList.add("hidden");
+      }
+    }
+
+    function removeLogo() {
+      currentLogo = "";
+      showLogo("");
+      saveData();
+    }
+
     function addRow(name = "", qty = 1, rate = 0) {
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td class="p-2">
-          <input type="text" value="${name}" oninput="saveData()" placeholder="Item / Service" class="item-name w-full outline-none border-b border-transparent focus:border-indigo-400" />
+          <input type="text" value="${name}" oninput="saveData()" placeholder="Item / Service" class="item-name w-full outline-none border-b 
+border-transparent focus:border-indigo-400" />
         </td>
         <td class="p-2">
-          <input type="number" value="${qty}" min="1" oninput="calculate(); saveData();" class="qty w-full text-center outline-none border-b border-transparent focus:border-indigo-400" />
+          <input type="number" value="${qty}" min="1" oninput="calculate(); saveData();" class="qty w-full text-center outline-none border-b 
+border-transparent focus:border-indigo-400" />
         </td>
         <td class="p-2">
-          <input type="number" value="${rate}" min="0" oninput="calculate(); saveData();" class="rate w-full text-right outline-none border-b border-transparent focus:border-indigo-400" />
+          <input type="number" value="${rate}" min="0" oninput="calculate(); saveData();" class="rate w-full text-right outline-none border-b 
+border-transparent focus:border-indigo-400" />
         </td>
         <td class="p-2 text-right font-medium row-total">₹0.00</td>
         <td class="p-2 text-center no-print">
-          <button onclick="this.closest('tr').remove(); calculate(); saveData();" class="text-red-400 hover:text-red-600 font-bold">&times;</button>
+          <button onclick="this.closest('tr').remove(); calculate(); saveData();" class="text-red-400 hover:text-red-600 
+font-bold">&times;</button>
         </td>
       `;
       itemsBody.appendChild(tr);
@@ -169,16 +271,41 @@
         row.querySelector(".row-total").textContent = "₹" + total.toFixed(2);
         sub += total;
       });
+
+      const discPercent = parseFloat(document.getElementById("discountRate").value) || 0;
+      const discAmt = (sub * discPercent) / 100;
+      const taxable = sub - discAmt;
+
       const gstPercent = parseFloat(document.getElementById("gstRate").value) || 0;
-      const gstAmt = (sub * gstPercent) / 100;
-      const grand = sub + gstAmt;
+      const halfGst = gstPercent / 2;
+      const cgstAmt = (taxable * halfGst) / 100;
+      const sgstAmt = (taxable * halfGst) / 100;
+      const grand = taxable + cgstAmt + sgstAmt;
 
       document.getElementById("subtotal").textContent = "₹" + sub.toFixed(2);
-      document.getElementById("gstAmount").textContent = "₹" + gstAmt.toFixed(2);
+      document.getElementById("taxableAmount").textContent = "₹" + taxable.toFixed(2);
+      document.getElementById("cgstLabel").textContent = `CGST (${halfGst}%)`;
+      document.getElementById("sgstLabel").textContent = `SGST (${halfGst}%)`;
+      document.getElementById("cgstAmount").textContent = "₹" + cgstAmt.toFixed(2);
+      document.getElementById("sgstAmount").textContent = "₹" + sgstAmt.toFixed(2);
       document.getElementById("grandTotal").textContent = "₹" + grand.toFixed(2);
+
+      // Update Dynamic UPI QR Code
+      const upiId = document.getElementById("upiId").value.trim();
+      const bizName = encodeURIComponent(document.getElementById("bizName").value.trim() || "Business");
+      const qrBox = document.getElementById("qrBox");
+      if (upiId && grand > 0) {
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${bizName}&am=${grand.toFixed(2)}&cu=INR`;
+        document.getElementById("qrImage").src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(upiUrl)}`;
+        document.getElementById("qrUpiText").textContent = upiId;
+        document.getElementById("qrAmtText").textContent = "₹" + grand.toFixed(2);
+        qrBox.classList.remove("hidden");
+      } else {
+        qrBox.classList.add("hidden");
+      }
     }
 
-    function saveData() {
+    function getFormState() {
       const items = [];
       document.querySelectorAll("#itemsBody tr").forEach(row => {
         items.push({
@@ -187,8 +314,7 @@
           rate: row.querySelector(".rate").value
         });
       });
-
-      const data = {
+      return {
         docType: docType.value,
         docNo: document.getElementById("docNo").value,
         docDate: docDate.value,
@@ -196,41 +322,132 @@
         bizContact: document.getElementById("bizContact").value,
         clientName: document.getElementById("clientName").value,
         clientContact: document.getElementById("clientContact").value,
+        upiId: document.getElementById("upiId").value,
+        discountRate: document.getElementById("discountRate").value,
         gstRate: document.getElementById("gstRate").value,
         notes: document.getElementById("notes").value,
+        logo: currentLogo,
+        grandTotal: document.getElementById("grandTotal").textContent,
         items: items
       };
+    }
 
-      localStorage.setItem("invoiceAppData", JSON.stringify(data));
-      saveStatus.textContent = "Saved automatically";
-      setTimeout(() => { saveStatus.textContent = ""; }, 1500);
+    function saveData() {
+      localStorage.setItem("invoiceAppData", JSON.stringify(getFormState()));
+      saveStatus.textContent = "Auto-saved";
+      setTimeout(() => { saveStatus.textContent = ""; }, 1200);
+    }
+
+    function loadState(data) {
+      docType.value = data.docType || "INVOICE";
+      docTitle.textContent = docType.value;
+      document.getElementById("docNo").value = data.docNo || "INV-001";
+      docDate.value = data.docDate || new Date().toISOString().split("T")[0];
+      document.getElementById("bizName").value = data.bizName || "";
+      document.getElementById("bizContact").value = data.bizContact || "";
+      document.getElementById("clientName").value = data.clientName || "";
+      document.getElementById("clientContact").value = data.clientContact || "";
+      document.getElementById("upiId").value = data.upiId || "";
+      document.getElementById("discountRate").value = data.discountRate ?? 0;
+      document.getElementById("gstRate").value = data.gstRate ?? 18;
+      document.getElementById("notes").value = data.notes || "";
+      currentLogo = data.logo || "";
+      showLogo(currentLogo);
+
+      itemsBody.innerHTML = "";
+      if (data.items && data.items.length > 0) {
+        data.items.forEach(item => addRow(item.name, item.qty, item.rate));
+      } else {
+        addRow("Sample Service", 1, 500);
+      }
+      calculate();
     }
 
     function loadData() {
       const saved = localStorage.getItem("invoiceAppData");
       if (saved) {
-        const data = JSON.parse(saved);
-        docType.value = data.docType || "INVOICE";
-        docTitle.textContent = docType.value;
-        document.getElementById("docNo").value = data.docNo || "INV-001";
-        docDate.value = data.docDate || new Date().toISOString().split("T")[0];
-        document.getElementById("bizName").value = data.bizName || "";
-        document.getElementById("bizContact").value = data.bizContact || "";
-        document.getElementById("clientName").value = data.clientName || "";
-        document.getElementById("clientContact").value = data.clientContact || "";
-        document.getElementById("gstRate").value = data.gstRate ?? 18;
-        document.getElementById("notes").value = data.notes || "";
-
-        itemsBody.innerHTML = "";
-        if (data.items && data.items.length > 0) {
-          data.items.forEach(item => addRow(item.name, item.qty, item.rate));
-        } else {
-          addRow("Sample Service", 1, 500);
-        }
+        loadState(JSON.parse(saved));
       } else {
         docDate.valueAsDate = new Date();
         addRow("Sample Service", 1, 500);
       }
+      renderHistory();
+    }
+
+    function saveToHistory() {
+      const state = getFormState();
+      state.id = Date.now();
+      state.status = "Unpaid";
+      let history = JSON.parse(localStorage.getItem("invoiceHistory") || "[]");
+      history.unshift(state);
+      localStorage.setItem("invoiceHistory", JSON.stringify(history));
+      renderHistory();
+      saveStatus.textContent = "Saved to History!";
+      setTimeout(() => { saveStatus.textContent = ""; }, 2000);
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      const count = document.getElementById("historyCount");
+      const history = JSON.parse(localStorage.getItem("invoiceHistory") || "[]");
+      count.textContent = `${history.length} Bill${history.length === 1 ? "" : "s"}`;
+
+      if (history.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400">No saved bills yet. Click "Save Bill" above to store one.</p>`;
+        return;
+      }
+
+      list.innerHTML = history.map((bill, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-100 bg-slate-50">
+          <div>
+            <p class="font-semibold text-slate-800">${bill.docNo} — ${bill.clientName || "Walk-in Client"}</p>
+            <p class="text-xs text-slate-500">${bill.docDate} • <span class="font-bold text-indigo-700">${bill.grandTotal}</span></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleStatus(${idx})" class="text-xs font-semibold px-2.5 py-1 rounded-full ${bill.status === 'Paid' ? 
+'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+              ${bill.status}
+            </button>
+            <button onclick="openBill(${idx})" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700">Open</button>
+            <button onclick="deleteBill(${idx})" class="text-xs font-semibold px-2 py-1 rounded-lg text-red-500 hover:bg-red-50">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleStatus(idx) {
+      let history = JSON.parse(localStorage.getItem("invoiceHistory") || "[]");
+      history[idx].status = history[idx].status === "Paid" ? "Unpaid" : "Paid";
+      localStorage.setItem("invoiceHistory", JSON.stringify(history));
+      renderHistory();
+    }
+
+    function openBill(idx) {
+      let history = JSON.parse(localStorage.getItem("invoiceHistory") || "[]");
+      loadState(history[idx]);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteBill(idx) {
+      let history = JSON.parse(localStorage.getItem("invoiceHistory") || "[]");
+      history.splice(idx, 1);
+      localStorage.setItem("invoiceHistory", JSON.stringify(history));
+      renderHistory();
+    }
+
+    function resetItems() {
+      const docNoEl = document.getElementById("docNo");
+      const match = docNoEl.value.match(/^(.*?)(\d+)$/);
+      if (match) {
+        const prefix = match[1];
+        const nextNum = String(parseInt(match[2], 10) + 1).padStart(match[2].length, "0");
+        docNoEl.value = prefix + nextNum;
+      }
+      document.getElementById("clientName").value = "";
+      document.getElementById("clientContact").value = "";
+      itemsBody.innerHTML = "";
+      addRow();
+      saveData();
     }
 
     function shareWhatsApp() {
@@ -239,9 +456,7 @@
       const date = docDate.value;
       const biz = document.getElementById("bizName").value || "Our Business";
       const client = document.getElementById("clientName").value || "Customer";
-      const sub = document.getElementById("subtotal").textContent;
-      const gstRate = document.getElementById("gstRate").value;
-      const gstAmt = document.getElementById("gstAmount").textContent;
+      const upi = document.getElementById("upiId").value;
       const total = document.getElementById("grandTotal").textContent;
       const notes = document.getElementById("notes").value;
 
@@ -253,21 +468,13 @@
         itemLines += `• ${name} (${qty} x ₹${rate})\n`;
       });
 
-      const msg = `*${type} #${no}*\nDate: ${date}\nFrom: ${biz}\nTo: ${client}\n\n*Items:*\n${itemLines}\nSubtotal: ${sub}\nGST (${gstRate}%): ${gstAmt}\n*Grand Total: ${total}*\n${notes ? "\nNote: " + notes : ""}`;
-
-      const url = "https://wa.me/?text=" + encodeURIComponent(msg);
-      window.open(url, "_blank");
-    }
-
-    function resetAll() {
-      itemsBody.innerHTML = "";
-      addRow();
-      saveData();
+      const msg = `*${type} #${no}*\nDate: ${date}\nFrom: ${biz}\nTo: ${client}\n\n*Items:*\n${itemLines}\n*Grand Total: ${total}*\n${upi ? "UPI 
+ID: " + upi + "\n" : ""}${notes ? "\nNote: " + notes : ""}`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     }
 
     loadData();
   </script>
 </body>
 </html>
-
 
