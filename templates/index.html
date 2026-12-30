@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Invoice & Quote</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="manifest" href="/static/manifest.json">
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+      .print-card { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen p-3 sm:p-6">
+
+  <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-md p-4 sm:p-6 print-card">
+    <!-- Top Header -->
+    <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-4">
+      <div>
+        <select id="docType" onchange="saveData()" class="no-print text-xs font-semibold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full outline-none mb-2">
+          <option value="INVOICE">INVOICE</option>
+          <option value="QUOTE">QUOTE</option>
+        </select>
+        <h1 id="docTitle" class="text-2xl font-bold tracking-tight text-indigo-700">INVOICE</h1>
+      </div>
+      <div class="text-right text-sm space-y-1">
+        <div>
+          <span class="text-slate-500">#</span>
+          <input id="docNo" type="text" value="INV-001" oninput="saveData()" class="w-24 text-right font-semibold border-b border-slate-200 focus:border-indigo-500 outline-none" />
+        </div>
+        <div>
+          <input id="docDate" type="date" onchange="saveData()" class="text-right text-slate-600 border-b border-slate-200 focus:border-indigo-500 outline-none" />
+        </div>
+      </div>
+    </div>
+
+    <!-- From / To -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 text-sm">
+      <div>
+        <label class="text-xs font-semibold text-slate-400 uppercase">From (Your Business)</label>
+        <input id="bizName" type="text" oninput="saveData()" placeholder="Business / Your Name" class="w-full mt-1 font-semibold border-b border-slate-200 py-1 outline-none focus:border-indigo-500" />
+        <input id="bizContact" type="text" oninput="saveData()" placeholder="Phone / Email / City" class="w-full mt-1 text-slate-600 border-b border-slate-200 py-1 outline-none focus:border-indigo-500" />
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-400 uppercase">Bill To (Client)</label>
+        <input id="clientName" type="text" oninput="saveData()" placeholder="Client Name" class="w-full mt-1 font-semibold border-b border-slate-200 py-1 outline-none focus:border-indigo-500" />
+        <input id="clientContact" type="text" oninput="saveData()" placeholder="Client Phone / Address" class="w-full mt-1 text-slate-600 border-b border-slate-200 py-1 outline-none focus:border-indigo-500" />
+      </div>
+    </div>
+
+    <!-- Items Table -->
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="bg-slate-50 text-slate-500 text-left">
+            <th class="p-2 rounded-l-lg">Item</th>
+            <th class="p-2 w-16 text-center">Qty</th>
+            <th class="p-2 w-24 text-right">Rate (₹)</th>
+            <th class="p-2 w-24 text-right">Total</th>
+            <th class="p-2 w-8 no-print rounded-r-lg"></th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody" class="divide-y divide-slate-100"></tbody>
+      </table>
+    </div>
+
+    <button onclick="addRow()" class="no-print mt-3 text-sm font-semibold text-indigo-600 hover:text-indigo-800">
+      + Add Item
+    </button>
+
+    <!-- Totals -->
+    <div class="mt-6 flex justify-end">
+      <div class="w-full sm:w-64 space-y-2 text-sm">
+        <div class="flex justify-between text-slate-600">
+          <span>Subtotal</span>
+          <span id="subtotal">₹0.00</span>
+        </div>
+        <div class="flex justify-between items-center text-slate-600">
+          <span>GST (%)</span>
+          <input id="gstRate" type="number" value="18" min="0" max="100" oninput="calculate(); saveData();"
+            class="w-16 text-right border border-slate-200 rounded px-2 py-0.5 outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>GST Amount</span>
+          <span id="gstAmount">₹0.00</span>
+        </div>
+        <div class="flex justify-between text-base font-bold text-slate-900 border-t pt-2">
+          <span>Grand Total</span>
+          <span id="grandTotal">₹0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="mt-6">
+      <label class="text-xs font-semibold text-slate-400 uppercase">Notes / Payment Info</label>
+      <textarea id="notes" rows="2" oninput="saveData()" placeholder="Thank you for your business! UPI ID: yourname@upi"
+        class="w-full mt-1 text-sm text-slate-600 border border-slate-200 rounded-lg p-2 outline-none focus:border-indigo-500"></textarea>
+    </div>
+
+    <!-- Auto-save status -->
+    <p id="saveStatus" class="no-print text-xs text-emerald-600 mt-3 h-4"></p>
+
+    <!-- Actions -->
+    <div class="no-print mt-3 flex flex-wrap gap-3">
+      <button onclick="window.print()"
+        class="flex-1 min-w-[140px] bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">
+        Download PDF / Print
+      </button>
+      <button onclick="shareWhatsApp()"
+        class="flex-1 min-w-[140px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl transition">
+        Share on WhatsApp
+      </button>
+      <button onclick="resetAll()"
+        class="px-5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2.5 rounded-xl transition">
+        Clear Items
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const itemsBody = document.getElementById("itemsBody");
+    const docType = document.getElementById("docType");
+    const docTitle = document.getElementById("docTitle");
+    const docDate = document.getElementById("docDate");
+    const saveStatus = document.getElementById("saveStatus");
+
+    docType.addEventListener("change", () => {
+      docTitle.textContent = docType.value;
+      const docNo = document.getElementById("docNo");
+      if (docType.value === "QUOTE" && docNo.value.startsWith("INV")) {
+        docNo.value = docNo.value.replace("INV", "QTN");
+      } else if (docType.value === "INVOICE" && docNo.value.startsWith("QTN")) {
+        docNo.value = docNo.value.replace("QTN", "INV");
+      }
+      saveData();
+    });
+
+    function addRow(name = "", qty = 1, rate = 0) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="p-2">
+          <input type="text" value="${name}" oninput="saveData()" placeholder="Item / Service" class="item-name w-full outline-none border-b border-transparent focus:border-indigo-400" />
+        </td>
+        <td class="p-2">
+          <input type="number" value="${qty}" min="1" oninput="calculate(); saveData();" class="qty w-full text-center outline-none border-b border-transparent focus:border-indigo-400" />
+        </td>
+        <td class="p-2">
+          <input type="number" value="${rate}" min="0" oninput="calculate(); saveData();" class="rate w-full text-right outline-none border-b border-transparent focus:border-indigo-400" />
+        </td>
+        <td class="p-2 text-right font-medium row-total">₹0.00</td>
+        <td class="p-2 text-center no-print">
+          <button onclick="this.closest('tr').remove(); calculate(); saveData();" class="text-red-400 hover:text-red-600 font-bold">&times;</button>
+        </td>
+      `;
+      itemsBody.appendChild(tr);
+      calculate();
+    }
+
+    function calculate() {
+      let sub = 0;
+      document.querySelectorAll("#itemsBody tr").forEach(row => {
+        const qty = parseFloat(row.querySelector(".qty").value) || 0;
+        const rate = parseFloat(row.querySelector(".rate").value) || 0;
+        const total = qty * rate;
+        row.querySelector(".row-total").textContent = "₹" + total.toFixed(2);
+        sub += total;
+      });
+      const gstPercent = parseFloat(document.getElementById("gstRate").value) || 0;
+      const gstAmt = (sub * gstPercent) / 100;
+      const grand = sub + gstAmt;
+
+      document.getElementById("subtotal").textContent = "₹" + sub.toFixed(2);
+      document.getElementById("gstAmount").textContent = "₹" + gstAmt.toFixed(2);
+      document.getElementById("grandTotal").textContent = "₹" + grand.toFixed(2);
+    }
+
+    function saveData() {
+      const items = [];
+      document.querySelectorAll("#itemsBody tr").forEach(row => {
+        items.push({
+          name: row.querySelector(".item-name").value,
+          qty: row.querySelector(".qty").value,
+          rate: row.querySelector(".rate").value
+        });
+      });
+
+      const data = {
+        docType: docType.value,
+        docNo: document.getElementById("docNo").value,
+        docDate: docDate.value,
+        bizName: document.getElementById("bizName").value,
+        bizContact: document.getElementById("bizContact").value,
+        clientName: document.getElementById("clientName").value,
+        clientContact: document.getElementById("clientContact").value,
+        gstRate: document.getElementById("gstRate").value,
+        notes: document.getElementById("notes").value,
+        items: items
+      };
+
+      localStorage.setItem("invoiceAppData", JSON.stringify(data));
+      saveStatus.textContent = "Saved automatically";
+      setTimeout(() => { saveStatus.textContent = ""; }, 1500);
+    }
+
+    function loadData() {
+      const saved = localStorage.getItem("invoiceAppData");
+      if (saved) {
+        const data = JSON.parse(saved);
+        docType.value = data.docType || "INVOICE";
+        docTitle.textContent = docType.value;
+        document.getElementById("docNo").value = data.docNo || "INV-001";
+        docDate.value = data.docDate || new Date().toISOString().split("T")[0];
+        document.getElementById("bizName").value = data.bizName || "";
+        document.getElementById("bizContact").value = data.bizContact || "";
+        document.getElementById("clientName").value = data.clientName || "";
+        document.getElementById("clientContact").value = data.clientContact || "";
+        document.getElementById("gstRate").value = data.gstRate ?? 18;
+        document.getElementById("notes").value = data.notes || "";
+
+        itemsBody.innerHTML = "";
+        if (data.items && data.items.length > 0) {
+          data.items.forEach(item => addRow(item.name, item.qty, item.rate));
+        } else {
+          addRow("Sample Service", 1, 500);
+        }
+      } else {
+        docDate.valueAsDate = new Date();
+        addRow("Sample Service", 1, 500);
+      }
+    }
+
+    function shareWhatsApp() {
+      const type = docType.value;
+      const no = document.getElementById("docNo").value;
+      const date = docDate.value;
+      const biz = document.getElementById("bizName").value || "Our Business";
+      const client = document.getElementById("clientName").value || "Customer";
+      const sub = document.getElementById("subtotal").textContent;
+      const gstRate = document.getElementById("gstRate").value;
+      const gstAmt = document.getElementById("gstAmount").textContent;
+      const total = document.getElementById("grandTotal").textContent;
+      const notes = document.getElementById("notes").value;
+
+      let itemLines = "";
+      document.querySelectorAll("#itemsBody tr").forEach(row => {
+        const name = row.querySelector(".item-name").value || "Item";
+        const qty = row.querySelector(".qty").value || 0;
+        const rate = row.querySelector(".rate").value || 0;
+        itemLines += `• ${name} (${qty} x ₹${rate})\n`;
+      });
+
+      const msg = `*${type} #${no}*\nDate: ${date}\nFrom: ${biz}\nTo: ${client}\n\n*Items:*\n${itemLines}\nSubtotal: ${sub}\nGST (${gstRate}%): ${gstAmt}\n*Grand Total: ${total}*\n${notes ? "\nNote: " + notes : ""}`;
+
+      const url = "https://wa.me/?text=" + encodeURIComponent(msg);
+      window.open(url, "_blank");
+    }
+
+    function resetAll() {
+      itemsBody.innerHTML = "";
+      addRow();
+      saveData();
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
+
+
